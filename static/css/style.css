@@ -1,0 +1,171 @@
+/* ------------------------------------------------------ */
+/* ------------------- GLOBAL THEME --------------------- */
+/* ------------------------------------------------------ */
+
+:root {
+    --bg: #1e2529;
+    --sidebar: #25292c;
+    --card: #262a2d;
+    --muted: #9ea6aa;
+    --accent: #ff7a2b;
+    --glass: rgba(255, 255, 255, 0.04);
+    --text: #e6eef2;
+}
+
+/* Dark Mode (optional toggle-ready) */
+.dark {
+    --bg: #181c1f;
+    --sidebar: #1e2224;
+    --card: #232629;
+    --muted: #a4aeb2;
+    --glass: rgba(255, 255, 255, 0.05);
+}
+
+/* Remove default margins */
+html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, system-ui, sans-serif;
+}
+
+
+/* ------------------------------------------------------ */
+/* -------------------- LAYOUT -------------------------- */
+/* ------------------------------------------------------ */
+
+/* Sidebar */
+.sidebar {
+    background: var(--sidebar);
+    min-height: 100vh;
+    border-right: 1px solid rgba(255,255,255,0.05);
+    padding: 24px;
+}
+
+/* Card Component */
+.card {
+    background: var(--card);
+    padding: 1.25rem;
+    border-radius: 14px;
+    box-shadow: 0 6px 22px rgba(0,0,0,0.6);
+    border: 1px solid rgba(255,255,255,0.04);
+}
+
+/* KPI Titles & Values */
+.kpi-title {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.kpi-value {
+    font-size: 1.875rem;
+    font-weight: 800;
+    margin-top: 6px;
+}
+
+/* Section Title */
+.section-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+/* Small Muted Text */
+.small-muted {
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+/* Chips (Rounded tags) */
+.chip {
+    background: rgba(255,255,255,0.05);
+    padding: 6px 12px;
+    border-radius: 16px;
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+/* Accent Colored Text */
+.accent {
+    color: var(--accent);
+}
+
+
+/* ------------------------------------------------------ */
+/* ---------------- BUTTONS & INPUTS -------------------- */
+/* ------------------------------------------------------ */
+
+input, select, textarea {
+    background: #1b1e1f;
+    border: 1px solid rgba(255,255,255,0.05);
+    color: var(--text);
+}
+
+button {
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    opacity: 0.8;
+}
+
+
+/* ------------------------------------------------------ */
+/* ------------------- FOOTFALL FORM -------------------- */
+/* ------------------------------------------------------ */
+
+#predict-btn {
+    background: var(--accent);
+    color: white;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: 600;
+    border: none;
+}
+
+
+/* ------------------------------------------------------ */
+/* ---------------------- TABLE -------------------------- */
+/* ------------------------------------------------------ */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    text-align: left;
+    color: var(--muted);
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    font-weight: 500;
+    font-size: 0.8rem;
+}
+
+td {
+    padding: 12px 16px;
+    color: var(--text);
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+
+/* ------------------------------------------------------ */
+/* ---------------------- CHARTS ------------------------- */
+/* ------------------------------------------------------ */
+
+canvas {
+    max-width: 100%;
+}
+
+
+/* ------------------------------------------------------ */
+/* ----------------- RESPONSIVENESS ---------------------- */
+/* ------------------------------------------------------ */
+
+@media (max-width: 1024px) {
+    .hide-lg {
+        display: none !important;
+    }
+}

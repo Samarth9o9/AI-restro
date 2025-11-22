@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DineData Pro — Overview</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+  <div class="flex">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar w-64 p-6 flex flex-col gap-8">
+      <div class="flex items-center gap-3">
+        <div>
+          <div style="font-weight:800; font-size:1rem">DineData Pro</div>
+          <div class="small-muted" style="font-size:0.75rem">Analytics Dashboard</div>
+        </div>
+      </div>
+
+      <nav class="flex flex-col gap-2">
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg bg-[#2e3436] accent" style="color:var(--accent)">
+          <span class="material-symbols-outlined">grid_view</span>
+          <span style="font-weight:700">Overview</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-[#2a2f31] small-muted">
+          <span class="material-symbols-outlined">bar_chart</span>
+          Reports
+        </a>
+      </nav>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 p-8">
+
+      <!-- KPIs -->
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
+
+        <div class="card">
+          <div class="kpi-title">Today's Total Footfall</div>
+          <div class="kpi-value">152</div>
+          <div class="small-muted" style="color:#7ee3a2">+12.5%</div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-title">Food Wastage (%)</div>
+          <div class="kpi-value" style="color:#ff4b6e">4.2%</div>
+          <div class="small-muted" style="color:#ff9aa0">-1.8%</div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-title">Top Seller Revenue</div>
+          <div class="kpi-value">₹10,870</div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-title">Current Temperature</div>
+          <div id="weather-temp" class="kpi-value">--°C</div>
+          <div id="weather-city" class="small-muted">Loading...</div>
+        </div>
+
+      </div>
+
+      <!-- ROW: CHARTS -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+
+        <!-- FOOTFALL TREND CHART -->
+        <div class="card lg:col-span-2">
+          <div class="section-title">Daily Footfall Trend</div>
+          <canvas id="chart-area"></canvas>
+        </div>
+
+        <!-- TOP SELLERS -->
+        <div class="card">
+          <div class="section-title">Top Selling Items</div>
+          <canvas id="chart-bar"></canvas>
+        </div>
+
+      </div>
+
+      <!-- SECOND ROW -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+
+        <!-- DONUT -->
+        <div class="card">
+          <div class="section-title">Food Wastage Breakdown</div>
+          <canvas id="chart-donut"></canvas>
+        </div>
+
+        <!-- BUSIEST HOURS -->
+        <div class="card">
+          <div class="section-title">Busiest Hours</div>
+          <p class="small-muted">Hourly averages</p>
+        </div>
+
+        <!-- PREDICT FOOTFALL -->
+        <div class="card">
+          <div class="section-title">Predict Footfall</div>
+          <p class="small-muted">Choose inputs below</p>
+
+          <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="small-muted">Date</label>
+              <input id="predict-date" type="date" class="mt-1 w-full rounded-md p-2 bg-[#1b1e1f]" />
+            </div>
+
+            <div>
+              <label class="small-muted">Hour (0–23)</label>
+              <input id="predict-hour" type="number" class="mt-1 w-full rounded-md p-2 bg-[#1b1e1f]" placeholder="17" />
+            </div>
+
+            <div>
+              <label class="small-muted">Event Footfall</label>
+              <input id="predict-event" type="number" class="mt-1 w-full rounded-md p-2 bg-[#1b1e1f]" placeholder="120" />
+            </div>
+          </div>
+
+          <button id="predict-btn" class="mt-4 px-4 py-2 rounded-md" onclick="predictFootfall()" style="background:var(--accent); color:white;">
+            Predict
+          </button>
+
+          
+
+
+          <div class="mt-4 section-title" id="footfall-result" style="color:var(--accent)">
+            Predicted Footfall: —
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- JS -->
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

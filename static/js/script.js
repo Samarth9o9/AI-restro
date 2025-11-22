@@ -1,53 +1,20 @@
 /* ============================================================
-   DineData Pro – Stable Frontend Logic
+   DineData Pro – Full Frontend Logic (Final Version)
    ------------------------------------------------------------
-   - Dark Mode Toggle
-   - Weather API
-   - Footfall Prediction (Flask)
+   - Weather
+   - Footfall Prediction
+   - Dashboard Charts
    ============================================================ */
 
 
 /* ------------------------------------------------------------
-   1. DARK MODE HANDLING
-   ------------------------------------------------------------ */
-
-const htmlEl = document.documentElement;
-const themeBtn = document.getElementById("themeToggleDashboard");
-const themeIcon = document.getElementById("themeIconDashboard");
-const themeText = document.getElementById("themeTextDashboard");
-
-function updateThemeUI(isDark) {
-    if (!themeIcon || !themeText) return;
-
-    themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
-    themeText.textContent = isDark ? "Light Mode" : "Dark Mode";
-}
-
-// Initial state
-const darkStored = localStorage.getItem("theme") === "dark";
-if (darkStored) htmlEl.classList.add("dark");
-updateThemeUI(darkStored);
-
-// Toggle
-if (themeBtn) {
-    themeBtn.addEventListener("click", () => {
-        htmlEl.classList.toggle("dark");
-        const isDarkNow = htmlEl.classList.contains("dark");
-        localStorage.setItem("theme", isDarkNow ? "dark" : "light");
-        updateThemeUI(isDarkNow);
-    });
-}
-
-
-
-/* ------------------------------------------------------------
-   2. WEATHER API
+   1. WEATHER — OpenWeather API
    ------------------------------------------------------------ */
 
 const WEATHER_API_KEY = "36421c0e4d02fd00584284434afe866a";
 const CITY = "Bengaluru";
 
-function mapWeatherIcon(iconCode) {
+function getWeatherIcon(iconCode) {
     const icons = {
         "01d": "clear_day", "01n": "clear_night",
         "02d": "partly_cloudy_day", "02n": "partly_cloudy_night",
@@ -62,7 +29,7 @@ function mapWeatherIcon(iconCode) {
     return icons[iconCode] || "cloud";
 }
 
-function loadWeather() {
+function fetchWeather() {
     fetch(`https://api.openweathermap.org/data/2.5/weather?q=${CITY}&appid=${WEATHER_API_KEY}&units=metric`)
         .then(res => res.json())
         .then(data => {
@@ -70,22 +37,16 @@ function loadWeather() {
 
             document.getElementById("weather-temp").textContent = `${Math.round(data.main.temp)}°C`;
             document.getElementById("weather-city").textContent = data.name;
-            document.getElementById("weather-desc").textContent = data.weather[0].description;
-            document.getElementById("weather-icon").textContent =
-                mapWeatherIcon(data.weather[0].icon);
+            document.getElementById("weather-icon").textContent = getWeatherIcon(data.weather[0].icon);
         })
-        .catch(err => {
-            console.log("Weather load failed:", err);
-        });
+        .catch(err => console.error("Weather error:", err));
 }
 
-// Run on load
-loadWeather();
-
+fetchWeather();
 
 
 /* ------------------------------------------------------------
-   3. FOOTFALL PREDICTION (Flask Backend)
+   2. FOOTFALL PREDICTION — Flask backend
    ------------------------------------------------------------ */
 
 async function predictFootfall() {
@@ -94,35 +55,142 @@ async function predictFootfall() {
     const eventValue = parseInt(document.getElementById("predict-event").value);
 
     if (!date || isNaN(hour) || isNaN(eventValue)) {
-        alert("Please fill all fields correctly.");
+        alert("Please fill all fields!");
         return;
     }
 
     try {
-        const response = await fetch("http://127.0.0.1:8000/predict", {
+        const res = await fetch("http://127.0.0.1:8000/predict", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 date: date,
                 hour: hour,
-                event_value: eventValue   // Must match Flask key
+                event_value: eventValue
             })
         });
 
-        const data = await response.json();
+        const data = await res.json();
         console.log("Prediction Response:", data);
 
         if (data.error) {
-            alert("Backend Error: " + data.error);
+            alert("Error: " + data.error);
             return;
         }
 
-        // Update UI
         document.getElementById("footfall-result").textContent =
-            `Predicted Footfall: ${data.predicted_footfall}`;
+            "Predicted Footfall: " + data.predicted_footfall;
 
-    } catch (error) {
-        console.error("Prediction failed:", error);
-        alert("Could not reach backend server!");
+    } catch (err) {
+        console.error("Predict Error:", err);
+        alert("Unable to reach backend. Is Flask running?");
     }
 }
+
+document.getElementById("predict-btn")?.addEventListener("click", predictFootfall);
+
+
+
+/* ------------------------------------------------------------
+   3. CHART.js — Dashboard Graphs
+   ------------------------------------------------------------ */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    /* -------------------------------
+       Line Chart — Footfall Trend
+       ------------------------------- */
+    const ctxLine = document.getElementById("chart-area");
+
+    if (ctxLine) {
+        new Chart(ctxLine, {
+            type: "line",
+            data: {
+                labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
+                datasets: [
+                    {
+                        label: "Current Period",
+                        data: [120, 90, 140, 110],
+                        borderColor: "#ff7a2b",
+                        backgroundColor: "rgba(255,122,43,0.25)",
+                        tension: 0.4,
+                        borderWidth: 3
+                    },
+                    {
+                        label: "Previous Period",
+                        data: [100, 80, 100, 95],
+                        borderColor: "#7f8c8d",
+                        backgroundColor: "rgba(127,140,141,0.25)",
+                        tension: 0.4,
+                        borderWidth: 2,
+                        borderDash: [6, 6]
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { labels: { color: "white" }}},
+                scales: {
+                    x: { ticks: { color: "white" }},
+                    y: { ticks: { color: "white" }}
+                }
+            }
+        });
+    }
+
+
+
+    /* -------------------------------
+       Bar Chart — Top Selling Items
+       ------------------------------- */
+    const ctxBar = document.getElementById("chart-bar");
+
+    if (ctxBar) {
+        new Chart(ctxBar, {
+            type: "bar",
+            data: {
+                labels: ["Benne Masala Dose"," Khara Baath", "Coffee", "Kesri Bath", "Vangi Bath", "Puliogare"],
+                datasets: [
+                    {
+                        label: "Units Sold",
+                        data: [124, 98, 81, 65, 43],
+                        backgroundColor: ["#ff7a2b", "#ff7a2b", "#ff7a2b", "#ff7a2b", "#ff7a2b"]
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false }},
+                scales: {
+                    x: { ticks: { color: "white" }},
+                    y: { ticks: { color: "white" }}
+                }
+            }
+        });
+    }
+
+
+
+    /* -------------------------------
+       Donut Chart — Food Wastage
+       ------------------------------- */
+    const ctxDonut = document.getElementById("chart-donut");
+
+    if (ctxDonut) {
+        new Chart(ctxDonut, {
+            type: "doughnut",
+            data: {
+                labels: ["Prep Waste", "Plate Waste", "Spoilage"],
+                datasets: [{
+                    data: [35, 45, 20],
+                    backgroundColor: ["#ff4b6e", "#7ee3a2", "#ff9f43"]
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { labels: { color: "white" }}}
+            }
+        });
+    }
+
+});
